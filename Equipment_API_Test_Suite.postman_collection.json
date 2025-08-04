@@ -1,0 +1,4580 @@
+{
+	"info": {
+		"_postman_id": "462f985f-2f3c-4b42-9a52-5c70fc457aab",
+		"name": "Equipment Tracker API Test Suite",
+		"description": "Unified test suite combining all endpoint collections for Equipment API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "27620000"
+	},
+	"item": [
+		{
+			"name": "Create new Equipment Test Suite Copy",
+			"item": [
+				{
+					"name": "TC01: Happy Path - Valid Equipment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON\", () => {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"const jsonData = pm.response.json();",
+									"const expectedName = pm.environment.get(\"equipment_name\");",
+									"const expectedLocation = pm.environment.get(\"equipment_location\");",
+									"const expectedStatus = pm.environment.get(\"equipment_status\");",
+									"",
+									"pm.test(\"Response contains expected name, location, and status\", () => {",
+									"    pm.expect(jsonData.data.name).to.eql(expectedName);",
+									"    pm.expect(jsonData.data.location).to.eql(expectedLocation);",
+									"    pm.expect(jsonData.data.status).to.eql(expectedStatus);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const isoRegex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/;",
+									"pm.test('lastUpdated is valid ISO timestamp', () => {",
+									"    pm.expect(pm.response.json().data.lastUpdated).to.match(isoRegex);",
+									"});",
+									"pm.test('Response time is below limit', function () {",
+									"    const maxResponseTime = parseInt(pm.environment.get(\"add_equipment_response_time\"), 10) || 1000;",
+									"    pm.expect(pm.response.responseTime).to.be.below(maxResponseTime);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate random suffix\r",
+									"const random = Math.floor(Math.random() * 10000);\r",
+									"\r",
+									"// Construct test values\r",
+									"const name = `QA Equipment ${random}`;\r",
+									"const location = `QA Location ${random}`;\r",
+									"const statuses = [\"Active\", \"Idle\", \"Under Maintenance\"];\r",
+									"const status = statuses[Math.floor(Math.random() * statuses.length)];\r",
+									"\r",
+									"// Save to environment\r",
+									"pm.environment.set(\"equipment_name\", name);\r",
+									"pm.environment.set(\"equipment_location\", location);\r",
+									"pm.environment.set(\"equipment_status\", status);\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC02: Missing body object",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC03: Missing 'name'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC04: Missing 'status'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC05: Missing 'location'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC06: Empty payload",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC07: Empty 'name'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC08: Empty 'status'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC09: Empty 'location'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC10: 'name' is whitespace",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \" \",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC11: 'status' is whitespace",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \" \",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC12: 'location' is whitespace",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \" \"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC13: All empty strings",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"\", \"status\": \"\", \"location\": \"\"}\r\n"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC14: All whitespaces",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \" \", \"status\": \" \", \"location\": \" \"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC15: Missing 'accept' header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const isoRegex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/;",
+									"pm.test('lastUpdated is valid ISO timestamp', () => {",
+									"    pm.expect(pm.response.json().data.lastUpdated).to.match(isoRegex);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC16: Missing 'Content-Type' header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC17: Invalid Content-Type header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 415', () => {",
+									"    pm.response.to.have.status(415);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "text/plain"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC18: DELETE instead of POST",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', () => {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC19: Script values in fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{script_value}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{script_value}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC20: Max length 'name'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{max_length}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC21: Max length 'location'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{max_length}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{max_length}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC22: Invalid status value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{invalid}}\",\r\n    \"location\": \"{{equipment_location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC23: Special characters in 'name' and 'location'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{specialchar}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{specialchar}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC24: Duplicate name/location",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{Duplicate_Name}}\",\r\n    \"status\": \"Idle\",\r\n    \"location\": \"{{Duplicate_Location}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC25: Minimum character values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const isoRegex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/;",
+									"pm.test('lastUpdated is valid ISO timestamp', () => {",
+									"    pm.expect(pm.response.json().data.lastUpdated).to.match(isoRegex);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{min_length}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{min_length}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC26: Fields with wrong data types",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": 123,\r\n    \"status\": true,\r\n    \"location\": false\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC27: Fields with null values",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": null,\r\n    \"status\": null,\r\n    \"location\": null\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC28: Extra unexpected field",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const isoRegex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/;",
+									"pm.test('lastUpdated is valid ISO timestamp', () => {",
+									"    pm.expect(pm.response.json().data.lastUpdated).to.match(isoRegex);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"{{equipment_name}}\",\r\n    \"status\": \"{{equipment_status}}\",\r\n    \"location\": \"{{equipment_location}}\",\r\n    \"extra\": \"unexpected\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC29: No payload simulate 500 error",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 500 internal server', () => {\r",
+									"    pm.response.to.have.status(500);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "All validation and boundary tests for POST /api/equipment"
+		},
+		{
+			"name": "Get All Equipment Test Suite Copy",
+			"item": [
+				{
+					"name": "TC01: Happy Path with valid request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const Ajv = require('ajv');",
+									"const ajv = new Ajv(); ",
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', function () {",
+									"    pm.response.to.be.withBody;",
+									"    pm.response.to.be.json;",
+									"});",
+									"pm.test('Response time is below limit', function () {",
+									"    const maxResponseTime = parseInt(pm.environment.get(\"get_equipment_response_time\"), 10) || 1000;",
+									"    pm.expect(pm.response.responseTime).to.be.below(maxResponseTime);",
+									"});",
+									"const schema = {",
+									"  type: 'object',",
+									"  required: ['success', 'data', 'count'],",
+									"  properties: {",
+									"    success: { type: 'boolean' },",
+									"    data: {",
+									"      type: 'array',",
+									"      items: {",
+									"        type: 'object',",
+									"        required: ['id', 'name', 'status', 'location', 'lastUpdated'],",
+									"        properties: {",
+									"          id: { type: 'number' },",
+									"          name: { type: 'string' },",
+									"          status: { type: 'string' },",
+									"          location: { type: 'string' },",
+									"          lastUpdated: { type: 'string', format: 'date-time' }",
+									"        }",
+									"      }",
+									"    },",
+									"    count: { type: 'number' }",
+									"  }",
+									"};",
+									"pm.test('Schema is valid', function () {",
+									"  pm.expect(ajv.validate(schema, pm.response.json())).to.be.true; // Fixed the parameter order",
+									"});",
+									"",
+									"const validStatuses = [\"Active\", \"Idle\", \"Under Maintenance\"];",
+									"pm.test(\"Status field has valid enum value\", () => {",
+									"  const json = pm.response.json();",
+									"  json.data.forEach(eq => {",
+									"    pm.expect(validStatuses).to.include(eq.status);",
+									"  });",
+									"});",
+									"",
+									"pm.test(\"lastUpdated is valid ISO timestamp\", () => {",
+									"  const isoRegex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z?$/;",
+									"  const data = pm.response.json().data;",
+									"  data.forEach(eq => {",
+									"    pm.expect(eq.lastUpdated).to.match(isoRegex);",
+									"  });",
+									"});",
+									"pm.test(\"No duplicate equipment IDs\", () => {",
+									"  const ids = pm.response.json().data.map(e => e.id);",
+									"  const uniqueIds = [...new Set(ids)];",
+									"  pm.expect(ids.length).to.eql(uniqueIds.length);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC02: Simulate Empty response data if returned",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.withBody;",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Count is 0 and data is empty array\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.count).to.eql(0);",
+									"    pm.expect(json.data).to.be.an('array').that.is.empty;",
+									"});",
+									"",
+									"// Schema validation using tv4",
+									"const schema = {",
+									"    type: \"object\",",
+									"    required: [\"success\", \"data\", \"count\"],",
+									"    properties: {",
+									"        success: { type: \"boolean\" },",
+									"        data: {",
+									"            type: \"array\",",
+									"            items: {",
+									"                type: \"object\",",
+									"                required: [\"id\", \"name\", \"status\", \"location\", \"lastUpdated\"],",
+									"                properties: {",
+									"                    id: { type: \"number\" },",
+									"                    name: { type: \"string\" },",
+									"                    status: { type: \"string\", enum: [\"Active\", \"Idle\", \"Under Maintenance\"] },",
+									"                    location: { type: \"string\" },",
+									"                    lastUpdated: { type: \"string\", format: \"date-time\" }",
+									"                }",
+									"            }",
+									"        },",
+									"        count: { type: \"number\" }",
+									"    }",
+									"};",
+									"",
+									"pm.test(\"Schema is valid\", function () {",
+									"    pm.expect(tv4.validate(pm.response.json(), schema)).to.be.true;",
+									"});",
+									"",
+									"// Enum check (skipped automatically if data is empty)",
+									"pm.test(\"Status values are valid enum\", function () {",
+									"    const json = pm.response.json();",
+									"    const validStatuses = [\"Active\", \"Idle\", \"Under Maintenance\"];",
+									"    json.data.forEach(eq => {",
+									"        pm.expect(validStatuses).to.include(eq.status);",
+									"    });",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC03: Invalid API method called on GET endpoint",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 405 for invalid method on GET endpoint\", () => pm.expect(pm.response.code).to.be.oneOf([405]));",
+									"pm.test(\"Content-Type is application/json\", function () {",
+									"    pm.response.to.have.header(\"Content-Type\", \"application/xml\");",
+									"});",
+									"pm.test(\"Response time is less than 500ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC04: Simulate 500 Status Error",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 500', function () {",
+									"    pm.response.to.have.status(500);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test('Error response has correct structure', function () {",
+									"    pm.expect(json.success).to.eql(false);",
+									"    pm.expect(json).to.have.property('error');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/trigger-500",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"trigger-500"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC05: 404 Not Found",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/equipment-invalid",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment-invalid"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC06: 504 Gateway Timeout simulation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 504', function () {",
+									"    pm.response.to.have.status(504);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/trigger-504",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"trigger-504"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC07: Add new Equipment and validate the data returned",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomSuffix = Math.floor(Math.random() * 10000);\r",
+									"const equipmentName = `Excavator CAT 320-${randomSuffix}`;\r",
+									"pm.environment.set('new_equipment_name', equipmentName);\r",
+									"pm.sendRequest({\r",
+									"    url: pm.environment.get('base_url') + '/api/equipment',\r",
+									"    method: 'POST',\r",
+									"    header: {\r",
+									"        'Content-Type': 'application/json',\r",
+									"        'accept': 'application/json'\r",
+									"    },\r",
+									"    body: {\r",
+									"        mode: 'raw',\r",
+									"        raw: JSON.stringify({\r",
+									"            name: equipmentName,\r",
+									"            status: 'Active',\r",
+									"            location: 'Site A'\r",
+									"        })\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (!err && res.code === 201) {\r",
+									"        const response = res.json();\r",
+									"        pm.environment.set('new_equipment_id', response.data.id);\r",
+									"    } else {\r",
+									"        console.log('Failed to create equipment', err);\r",
+									"    }\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test('Response contains newly added equipment with all fields matching', function () {\r",
+									"    const json = pm.response.json();\r",
+									"    const addedId = Number(pm.environment.get('new_equipment_id'));\r",
+									"    const addedName = pm.environment.get('new_equipment_name');\r",
+									"\r",
+									"    const match = json.data.find(e =>\r",
+									"        e.id === addedId &&\r",
+									"        e.name === addedName &&\r",
+									"        e.status === 'Active' &&\r",
+									"        e.location === 'Site A'\r",
+									"    );\r",
+									"\r",
+									"    pm.expect(match, `Equipment with id ${addedId}, name ${addedName}, status \"Active\", location \"Site A\" should exist`).to.not.be.undefined;\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/equipment",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "API test cases for GET /api/equipment"
+		},
+		{
+			"name": "GET Equipment History Test Suite Copy",
+			"item": [
+				{
+					"name": "TC01: Happy path with valid request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const body = pm.response.json();",
+									"pm.test('Response has success=true and required fields', () => {",
+									"    pm.expect(body.success).to.eql(true);",
+									"    pm.expect(body.data).to.have.property('equipmentId');",
+									"    pm.expect(body.data).to.have.property('history');",
+									"    pm.expect(body.data).to.have.property('total');",
+									"    pm.expect(body.data).to.have.property('limit');",
+									"    pm.expect(body.data).to.have.property('offset');",
+									"    pm.expect(body.data).to.have.property('hasMore');",
+									"});",
+									"if (body.data.history.length > 0) {",
+									"    pm.test('Each history entry has valid fields', () => {",
+									"        body.data.history.forEach(entry => {",
+									"            pm.expect(entry).to.have.property('id');",
+									"            pm.expect(entry).to.have.property('equipmentId');",
+									"            pm.expect(entry).to.have.property('previousStatus');",
+									"            pm.expect(entry).to.have.property('newStatus');",
+									"            pm.expect(entry).to.have.property('timestamp');",
+									"            pm.expect(entry).to.have.property('changedBy');",
+									"        });",
+									"    });",
+									"}",
+									"",
+									"pm.test('Response time is below limit', function () {",
+									"    const maxResponseTime = parseInt(pm.environment.get(\"equipment_history_response_time\"), 10) || 1000;",
+									"    pm.expect(pm.response.responseTime).to.be.below(maxResponseTime);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"packages": {},
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=5&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC02: 404 for invalid id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"pm.test('History is an array and is empty', () => {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.history).to.exist;",
+									"    pm.expect(response.data.history).to.be.an('array');",
+									"    pm.expect(response.data.history).to.be.empty;",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{invalid_id}}/history",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{invalid_id}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC03: 404 for invalid URL",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment-invalid/{{env_equipment_id}}/history?limit=5&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment-invalid",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC04: Valid request without query params",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const body = pm.response.json();",
+									"pm.test('Response has success=true and required fields', () => {",
+									"    pm.expect(body.success).to.eql(true);",
+									"    pm.expect(body.data).to.have.property('equipmentId');",
+									"    pm.expect(body.data).to.have.property('history');",
+									"    pm.expect(body.data).to.have.property('total');",
+									"    pm.expect(body.data).to.have.property('limit');",
+									"    pm.expect(body.data).to.have.property('offset');",
+									"    pm.expect(body.data).to.have.property('hasMore');",
+									"});",
+									"if (body.data.history.length > 0) {",
+									"    pm.test('Each history entry has valid fields', () => {",
+									"        body.data.history.forEach(entry => {",
+									"            pm.expect(entry).to.have.property('id');",
+									"            pm.expect(entry).to.have.property('equipmentId');",
+									"            pm.expect(entry).to.have.property('previousStatus');",
+									"            pm.expect(entry).to.have.property('newStatus');",
+									"            pm.expect(entry).to.have.property('timestamp');",
+									"            pm.expect(entry).to.have.property('changedBy');",
+									"        });",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC05: 404 for empty ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment//history",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC06: Empty History for space ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"pm.test('History is an array and is empty', () => {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.history).to.exist;",
+									"    pm.expect(response.data.history).to.be.an('array');",
+									"    pm.expect(response.data.history).to.be.empty;",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/ /history",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								" ",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC07: Pass limit=0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const body = pm.response.json();",
+									"pm.test('Response has success=true and required fields', () => {",
+									"    pm.expect(body.success).to.eql(true);",
+									"    pm.expect(body.data).to.have.property('equipmentId');",
+									"    pm.expect(body.data).to.have.property('history');",
+									"    pm.expect(body.data).to.have.property('total');",
+									"    pm.expect(body.data).to.have.property('limit');",
+									"    pm.expect(body.data).to.have.property('offset');",
+									"    pm.expect(body.data).to.have.property('hasMore');",
+									"});",
+									"if (body.data.history.length > 0) {",
+									"    pm.test('Each history entry has valid fields', () => {",
+									"        body.data.history.forEach(entry => {",
+									"            pm.expect(entry).to.have.property('id');",
+									"            pm.expect(entry).to.have.property('equipmentId');",
+									"            pm.expect(entry).to.have.property('previousStatus');",
+									"            pm.expect(entry).to.have.property('newStatus');",
+									"            pm.expect(entry).to.have.property('timestamp');",
+									"            pm.expect(entry).to.have.property('changedBy');",
+									"        });",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=0&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "0"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC08: Pass offset=0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const body = pm.response.json();",
+									"pm.test('Response has success=true and required fields', () => {",
+									"    pm.expect(body.success).to.eql(true);",
+									"    pm.expect(body.data).to.have.property('equipmentId');",
+									"    pm.expect(body.data).to.have.property('history');",
+									"    pm.expect(body.data).to.have.property('total');",
+									"    pm.expect(body.data).to.have.property('limit');",
+									"    pm.expect(body.data).to.have.property('offset');",
+									"    pm.expect(body.data).to.have.property('hasMore');",
+									"});",
+									"if (body.data.history.length > 0) {",
+									"    pm.test('Each history entry has valid fields', () => {",
+									"        body.data.history.forEach(entry => {",
+									"            pm.expect(entry).to.have.property('id');",
+									"            pm.expect(entry).to.have.property('equipmentId');",
+									"            pm.expect(entry).to.have.property('previousStatus');",
+									"            pm.expect(entry).to.have.property('newStatus');",
+									"            pm.expect(entry).to.have.property('timestamp');",
+									"            pm.expect(entry).to.have.property('changedBy');",
+									"        });",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=2&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "2"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC09: Invalid query params (-1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=-1&offset=-1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "-1"
+								},
+								{
+									"key": "offset",
+									"value": "-1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC10: Blank limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": ""
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC11: Blank offset",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=5&offset=",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC12: Missing accept header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const body = pm.response.json();",
+									"pm.test('Response has success=true and required fields', () => {",
+									"    pm.expect(body.success).to.eql(true);",
+									"    pm.expect(body.data).to.have.property('equipmentId');",
+									"    pm.expect(body.data).to.have.property('history');",
+									"    pm.expect(body.data).to.have.property('total');",
+									"    pm.expect(body.data).to.have.property('limit');",
+									"    pm.expect(body.data).to.have.property('offset');",
+									"    pm.expect(body.data).to.have.property('hasMore');",
+									"});",
+									"if (body.data.history.length > 0) {",
+									"    pm.test('Each history entry has valid fields', () => {",
+									"        body.data.history.forEach(entry => {",
+									"            pm.expect(entry).to.have.property('id');",
+									"            pm.expect(entry).to.have.property('equipmentId');",
+									"            pm.expect(entry).to.have.property('previousStatus');",
+									"            pm.expect(entry).to.have.property('newStatus');",
+									"            pm.expect(entry).to.have.property('timestamp');",
+									"            pm.expect(entry).to.have.property('changedBy');",
+									"        });",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=5&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC13: DELETE method returns 405",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', () => {",
+									"    pm.response.to.have.status(405);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=5&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC14: Pass id=null",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"pm.test('History is an array and is empty', () => {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.history).to.exist;",
+									"    pm.expect(response.data.history).to.be.an('array');",
+									"    pm.expect(response.data.history).to.be.empty;",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/null/history?limit=5&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"null",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC15: Multiple changes for pagination",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is JSON', () => {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"const body = pm.response.json();",
+									"",
+									"pm.test('Response has success=true and required fields', () => {",
+									"    pm.expect(body.success).to.eql(true);",
+									"    pm.expect(body.data).to.have.property('equipmentId');",
+									"    pm.expect(body.data).to.have.property('history');",
+									"    pm.expect(body.data).to.have.property('total');",
+									"    pm.expect(body.data).to.have.property('limit');",
+									"    pm.expect(body.data).to.have.property('offset');",
+									"    pm.expect(body.data).to.have.property('hasMore');",
+									"});",
+									"",
+									"// Validate pagination metadata",
+									"pm.test('Validate pagination: total=10, limit=5, offset=0, hasMore=true', () => {",
+									"    pm.expect(body.data.total).to.eql(10);",
+									"    pm.expect(body.data.limit).to.eql(5);",
+									"    pm.expect(body.data.offset).to.eql(0);",
+									"    pm.expect(body.data.hasMore).to.eql(true);",
+									"});",
+									"",
+									"if (body.data.history.length > 0) {",
+									"    pm.test('Each history entry has valid fields', () => {",
+									"        body.data.history.forEach(entry => {",
+									"            pm.expect(entry).to.have.property('id');",
+									"            pm.expect(entry).to.have.property('equipmentId');",
+									"            pm.expect(entry).to.have.property('previousStatus');",
+									"            pm.expect(entry).to.have.property('newStatus');",
+									"            pm.expect(entry).to.have.property('timestamp');",
+									"            pm.expect(entry).to.have.property('changedBy');",
+									"        });",
+									"    });",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomSuffix = Math.floor(Math.random() * 10000);\r",
+									"const equipmentName = `Excavator CAT 320-${randomSuffix}`;\r",
+									"const createStatus = pm.environment.get(\"active_status\") || \"Active\";\r",
+									"const location = pm.environment.get(\"equipment_location\") || \"Site A\";\r",
+									"const baseUrl = pm.environment.get(\"base_url\") || \"https://qa-assignment-omega.vercel.app\";\r",
+									"const changedBy = \"Operator QA\";\r",
+									"const totalIterations = 10;\r",
+									"\r",
+									"pm.environment.set(\"new_equipment_name\", equipmentName);\r",
+									"\r",
+									"// Step 1: Create Equipment\r",
+									"pm.sendRequest({\r",
+									"    url: `${baseUrl}/api/equipment`,\r",
+									"    method: \"POST\",\r",
+									"    header: {\r",
+									"        \"Content-Type\": \"application/json\",\r",
+									"        \"accept\": \"application/json\"\r",
+									"    },\r",
+									"    body: {\r",
+									"        mode: \"raw\",\r",
+									"        raw: JSON.stringify({\r",
+									"            name: equipmentName,\r",
+									"            status: createStatus,\r",
+									"            location: location\r",
+									"        })\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (err || res.code !== 201) {\r",
+									"        console.error(\"Failed to create equipment:\", err || res.code);\r",
+									"        return;\r",
+									"    }\r",
+									"\r",
+									"    const response = res.json();\r",
+									"    const equipmentId = response.data.id;\r",
+									"    pm.environment.set(\"env_equipment_id\", equipmentId);\r",
+									"    console.log(\"Equipment created with ID:\", equipmentId);\r",
+									"\r",
+									"    // Step 2: Perform 10 status updates\r",
+									"    function sendStatusUpdate(iteration) {\r",
+									"        if (iteration >= totalIterations) {\r",
+									"            pm.environment.set(\"bulk_update_done\", totalIterations);\r",
+									"            console.log(\"All 10 status update requests completed.\");\r",
+									"            return;\r",
+									"        }\r",
+									"\r",
+									"        pm.sendRequest({\r",
+									"            url: `${baseUrl}/api/equipment/${equipmentId}/status`,\r",
+									"            method: \"POST\",\r",
+									"            header: [\r",
+									"                { key: \"Content-Type\", value: \"application/json\" },\r",
+									"                { key: \"accept\", value: \"application/json\" }\r",
+									"            ],\r",
+									"            body: {\r",
+									"                mode: \"raw\",\r",
+									"                raw: JSON.stringify({ status: \"Idle\", changedBy })\r",
+									"            }\r",
+									"        }, function (err, res) {\r",
+									"            if (err || res.code !== 200) {\r",
+									"                console.error(`Failed on iteration ${iteration + 1}:`, err || res.code);\r",
+									"            } else {\r",
+									"                console.log(`Status update success #${iteration + 1}`);\r",
+									"            }\r",
+									"            sendStatusUpdate(iteration + 1);\r",
+									"        });\r",
+									"    }\r",
+									"\r",
+									"    // Begin updates\r",
+									"    sendStatusUpdate(0);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=5&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC16: Very large limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });",
+									"const body = pm.response.json();",
+									"pm.test('Response has success=true and required fields', () => {",
+									"    pm.expect(body.success).to.eql(true);",
+									"    pm.expect(body.data).to.have.property('equipmentId');",
+									"    pm.expect(body.data).to.have.property('history');",
+									"    pm.expect(body.data).to.have.property('total');",
+									"    pm.expect(body.data).to.have.property('limit');",
+									"    pm.expect(body.data).to.have.property('offset');",
+									"    pm.expect(body.data).to.have.property('hasMore');",
+									"});",
+									"if (body.data.history.length > 0) {",
+									"    pm.test('Each history entry has valid fields', () => {",
+									"        body.data.history.forEach(entry => {",
+									"            pm.expect(entry).to.have.property('id');",
+									"            pm.expect(entry).to.have.property('equipmentId');",
+									"            pm.expect(entry).to.have.property('previousStatus');",
+									"            pm.expect(entry).to.have.property('newStatus');",
+									"            pm.expect(entry).to.have.property('timestamp');",
+									"            pm.expect(entry).to.have.property('changedBy');",
+									"        });",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=1000&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "1000"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC17: String in query param",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=abc&offset=xyz",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "abc"
+								},
+								{
+									"key": "offset",
+									"value": "xyz"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC18: Malformed URL (double slash)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment//history",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC19: Header Content Negotiation (XML)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 406', () => {",
+									"    pm.response.to.have.status(406);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/xml"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/history?limit=5&offset=0",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								},
+								{
+									"key": "offset",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Comprehensive test cases for equipment history endpoint"
+		},
+		{
+			"name": "Update Equipment Status Test Suite Copy",
+			"item": [
+				{
+					"name": "TC01: Happy Path Active to Idle",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"const json = pm.response.json();",
+									"",
+									"// Validate root keys",
+									"pm.test(\"Response contains success and data\", function () {",
+									"    pm.expect(json).to.have.property(\"success\", true);",
+									"    pm.expect(json).to.have.property(\"data\");",
+									"});",
+									"",
+									"// Validate equipment block",
+									"const equipment = json.data.equipment;",
+									"pm.test(\"Equipment object contains valid fields\", function () {",
+									"    pm.expect(equipment).to.have.property(\"id\");",
+									"    pm.expect(equipment).to.have.property(\"name\", pm.environment.get(\"new_equipment_name\"));",
+									"    pm.expect(equipment).to.have.property(\"status\", pm.environment.get(\"idle_status\"));",
+									"    pm.expect(equipment).to.have.property(\"location\", pm.environment.get(\"equipment_location\"));",
+									"    pm.expect(equipment).to.have.property(\"lastUpdated\");",
+									"});",
+									"",
+									"// Validate historyEntry block",
+									"const history = json.data.historyEntry;",
+									"pm.test(\"HistoryEntry object contains valid fields\", function () {",
+									"    pm.expect(history).to.have.property(\"equipmentId\", equipment.id);",
+									"    pm.expect(history).to.have.property(\"previousStatus\");",
+									"    pm.expect(history).to.have.property(\"newStatus\", pm.environment.get(\"idle_status\"));",
+									"    pm.expect(history).to.have.property(\"timestamp\");",
+									"    pm.expect(history).to.have.property(\"changedBy\", pm.environment.get(\"operator\"));",
+									"});",
+									"",
+									"// Validate timestamp formats",
+									"const isoRegex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(.\\d+)?Z?$/;",
+									"pm.test(\"lastUpdated and timestamp are valid ISO 8601\", function () {",
+									"    pm.expect(equipment.lastUpdated).to.match(isoRegex);",
+									"    pm.expect(history.timestamp).to.match(isoRegex);",
+									"});",
+									"pm.test('Response time is below limit', function () {",
+									"    const maxResponseTime = parseInt(pm.environment.get(\"update_equipment_response_time\"), 10) || 1000;",
+									"    pm.expect(pm.response.responseTime).to.be.below(maxResponseTime);",
+									"});",
+									"",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomSuffix = Math.floor(Math.random() * 10000);\r",
+									"const equipmentName = `Excavator CAT 320-${randomSuffix}`;\r",
+									"const status = pm.environment.get(\"active_status\") || \"Active\";\r",
+									"const location = pm.environment.get(\"equipment_location\") || \"Site A\";\r",
+									"\r",
+									"pm.environment.set(\"new_equipment_name\", equipmentName);\r",
+									"\r",
+									"pm.sendRequest({\r",
+									"    url: pm.environment.get(\"base_url\") + \"/api/equipment\",\r",
+									"    method: \"POST\",\r",
+									"    header: {\r",
+									"        \"Content-Type\": \"application/json\",\r",
+									"        \"accept\": \"application/json\"\r",
+									"    },\r",
+									"    body: {\r",
+									"        mode: \"raw\",\r",
+									"        raw: JSON.stringify({\r",
+									"            name: equipmentName,\r",
+									"            status: status,\r",
+									"            location: location\r",
+									"        })\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (!err && res.code === 201) {\r",
+									"        const response = res.json();\r",
+									"        pm.environment.set(\"env_equipment_id\", response.data.id);\r",
+									"    } else {\r",
+									"        console.log(\"Failed to create equipment\", err);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"status\": \"{{idle_status}}\",\r\n    \"changedBy\": \"{{operator}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC02: Missing Body Object",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC03: Missing 'status'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC04: Missing 'changedBy'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC05: Empty Payload",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC06:Empty 'status'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC07: Empty 'changedBy'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC08: Space 'changedBy'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \" \"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC09: Space 'status'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \" \", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC10: All Fields Empty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"\", \"changedBy\": \"\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC11: All Fields Space",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \" \", \"changedBy\": \" \"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC12: Missing Accept Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC13: Missing Content-Type Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC14: Invalid Content-Type Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "text/plain"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC15: Wrong HTTP Method (DELETE)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', () => {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC16: Invalid Enum Value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Blocked\", \"changedBy\": \"{{operator}}\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC17: Non-existent Equipment ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 404', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC18: Empty Equipment ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 405', () => {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment//status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC19: Space Equipment ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 404', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/ /status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								" ",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC20: Null Equipment ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 404', () => {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/null/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"null",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC21: Null Value in 'status'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": null, \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC22: Null Value in 'changedBy'",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": null}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC23: Extra Field in Payload",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"Operator QA\", \"note\": \"Automation\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC24: Special Characters in changedBy",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Idle\", \"changedBy\": \"{{specialchar}}\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC25: Wrong Data Types",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": true, \"changedBy\": 1234}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC26: Same Status Re-update",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Response is JSON', () => { pm.response.to.be.json; });"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomSuffix = Math.floor(Math.random() * 10000);\r",
+									"const equipmentName = `Excavator CAT 320-${randomSuffix}`;\r",
+									"const status = pm.environment.get(\"active_status\") || \"Active\";\r",
+									"const location = pm.environment.get(\"equipment_location\") || \"Site A\";\r",
+									"\r",
+									"pm.environment.set(\"new_equipment_name\", equipmentName);\r",
+									"\r",
+									"pm.sendRequest({\r",
+									"    url: pm.environment.get(\"base_url\") + \"/api/equipment\",\r",
+									"    method: \"POST\",\r",
+									"    header: {\r",
+									"        \"Content-Type\": \"application/json\",\r",
+									"        \"accept\": \"application/json\"\r",
+									"    },\r",
+									"    body: {\r",
+									"        mode: \"raw\",\r",
+									"        raw: JSON.stringify({\r",
+									"            name: equipmentName,\r",
+									"            status: status,\r",
+									"            location: location\r",
+									"        })\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (!err && res.code === 201) {\r",
+									"        const response = res.json();\r",
+									"        pm.environment.set(\"env_equipment_id\", response.data.id);\r",
+									"    } else {\r",
+									"        console.log(\"Failed to create equipment\", err);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"status\": \"Active\", \"changedBy\": \"Operator QA\"}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC27: Happy Path Idle to Active",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"const json = pm.response.json();",
+									"",
+									"// Validate root keys",
+									"pm.test(\"Response contains success and data\", function () {",
+									"    pm.expect(json).to.have.property(\"success\", true);",
+									"    pm.expect(json).to.have.property(\"data\");",
+									"});",
+									"",
+									"// Validate equipment block",
+									"const equipment = json.data.equipment;",
+									"pm.test(\"Equipment object contains valid fields\", function () {",
+									"    pm.expect(equipment).to.have.property(\"id\");",
+									"    pm.expect(equipment).to.have.property(\"name\", pm.environment.get(\"new_equipment_name\"));",
+									"    pm.expect(equipment).to.have.property(\"status\", pm.environment.get(\"active_status\"));",
+									"    pm.expect(equipment).to.have.property(\"location\", pm.environment.get(\"equipment_location\"));",
+									"    pm.expect(equipment).to.have.property(\"lastUpdated\");",
+									"});",
+									"",
+									"// Validate historyEntry block",
+									"const history = json.data.historyEntry;",
+									"pm.test(\"HistoryEntry object contains valid fields\", function () {",
+									"    pm.expect(history).to.have.property(\"equipmentId\", equipment.id);",
+									"    pm.expect(history).to.have.property(\"previousStatus\");",
+									"    pm.expect(history).to.have.property(\"newStatus\", pm.environment.get(\"active_status\"));",
+									"    pm.expect(history).to.have.property(\"timestamp\");",
+									"    pm.expect(history).to.have.property(\"changedBy\", pm.environment.get(\"operator\"));",
+									"});",
+									"",
+									"// Validate timestamp formats",
+									"const isoRegex = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(.\\d+)?Z?$/;",
+									"pm.test(\"lastUpdated and timestamp are valid ISO 8601\", function () {",
+									"    pm.expect(equipment.lastUpdated).to.match(isoRegex);",
+									"    pm.expect(history.timestamp).to.match(isoRegex);",
+									"});",
+									"pm.test('Response time is below limit', function () {",
+									"    const maxResponseTime = parseInt(pm.environment.get(\"update_equipment_response_time\"), 10) || 1000;",
+									"    pm.expect(pm.response.responseTime).to.be.below(maxResponseTime);",
+									"});",
+									"",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomSuffix = Math.floor(Math.random() * 10000);\r",
+									"const equipmentName = `Excavator CAT 320-${randomSuffix}`;\r",
+									"const status = pm.environment.get(\"idle_status\") || \"Idle\";\r",
+									"const location = pm.environment.get(\"equipment_location\") || \"Site A\";\r",
+									"\r",
+									"pm.environment.set(\"new_equipment_name\", equipmentName);\r",
+									"\r",
+									"pm.sendRequest({\r",
+									"    url: pm.environment.get(\"base_url\") + \"/api/equipment\",\r",
+									"    method: \"POST\",\r",
+									"    header: {\r",
+									"        \"Content-Type\": \"application/json\",\r",
+									"        \"accept\": \"application/json\"\r",
+									"    },\r",
+									"    body: {\r",
+									"        mode: \"raw\",\r",
+									"        raw: JSON.stringify({\r",
+									"            name: equipmentName,\r",
+									"            status: status,\r",
+									"            location: location\r",
+									"        })\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (!err && res.code === 201) {\r",
+									"        const response = res.json();\r",
+									"        pm.environment.set(\"env_equipment_id\", response.data.id);\r",
+									"    } else {\r",
+									"        console.log(\"Failed to create equipment\", err);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"status\": \"{{active_status}}\",\r\n    \"changedBy\": \"{{operator}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "TC28: Happy Path Under Maintenance to Active",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response is JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"const json = pm.response.json();",
+									"",
+									"// Validate root keys",
+									"pm.test(\"Response contains success and data\", function () {",
+									"    pm.expect(json).to.have.property(\"success\", false);",
+									"    pm.expect(json).to.have.property(\"error\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const randomSuffix = Math.floor(Math.random() * 10000);\r",
+									"const equipmentName = `Excavator CAT 320-${randomSuffix}`;\r",
+									"const status = pm.environment.get(\"maintenance_status\") || \"Under Maintenance\";\r",
+									"const location = pm.environment.get(\"equipment_location\") || \"Site A\";\r",
+									"\r",
+									"pm.environment.set(\"new_equipment_name\", equipmentName);\r",
+									"\r",
+									"pm.sendRequest({\r",
+									"    url: pm.environment.get(\"base_url\") + \"/api/equipment\",\r",
+									"    method: \"POST\",\r",
+									"    header: {\r",
+									"        \"Content-Type\": \"application/json\",\r",
+									"        \"accept\": \"application/json\"\r",
+									"    },\r",
+									"    body: {\r",
+									"        mode: \"raw\",\r",
+									"        raw: JSON.stringify({\r",
+									"            name: equipmentName,\r",
+									"            status: status,\r",
+									"            location: location\r",
+									"        })\r",
+									"    }\r",
+									"}, function (err, res) {\r",
+									"    if (!err && res.code === 201) {\r",
+									"        const response = res.json();\r",
+									"        pm.environment.set(\"env_equipment_id\", response.data.id);\r",
+									"    } else {\r",
+									"        console.log(\"Failed to create equipment\", err);\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"status\": \"{{active_status}}\",\r\n    \"changedBy\": \"{{operator}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/equipment/{{env_equipment_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"equipment",
+								"{{env_equipment_id}}",
+								"status"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "All tests for equipment status update endpoint"
+		}
+	]
+}
